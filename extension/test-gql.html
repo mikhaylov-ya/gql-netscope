@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetScope GQL - Test Page</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: white;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 42px;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .subtitle {
+      font-size: 18px;
+      opacity: 0.9;
+      margin-bottom: 40px;
+    }
+
+    .instructions {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .instructions h2 {
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .instructions ol {
+      margin-left: 20px;
+      line-height: 1.8;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.95);
+      color: #333;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+
+    .card h3 {
+      margin-bottom: 15px;
+      color: #667eea;
+      font-size: 18px;
+    }
+
+    .card p {
+      margin-bottom: 15px;
+      line-height: 1.6;
+      color: #666;
+    }
+
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin: 5px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: #48bb78;
+    }
+
+    button.mutation {
+      background: #ed8936;
+    }
+
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 15px;
+    }
+
+    .status {
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .status.success {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .status.error {
+      background: #fed7d7;
+      color: #742a2a;
+    }
+
+    .status.loading {
+      background: #feebc8;
+      color: #7c2d12;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 NetScope GQL</h1>
+    <p class="subtitle">GraphQL Request Interceptor Test Page</p>
+
+    <div class="instructions">
+      <h2>📋 Instructions</h2>
+      <ol>
+        <li>Make sure the NetScope GQL extension is loaded in your browser</li>
+        <li>Open Chrome DevTools (F12 or Ctrl+Shift+I / Cmd+Option+I)</li>
+        <li>Look for the <strong>"GQL Network"</strong> tab</li>
+        <li>Click any button below to send GraphQL requests</li>
+        <li>Watch operations appear in the GQL Network panel in real-time</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>🌍 Countries API</h3>
+      <p>Fetch a list of countries with their codes and emojis.</p>
+      <button onclick="runCountriesQuery()">Query: Get Countries</button>
+      <button onclick="runSingleCountryQuery()" class="secondary">Query: Get Single Country</button>
+      <div id="countries-result"></div>
+    </div>
+
+    <div class="card">
+      <h3>🚀 SpaceX API</h3>
+      <p>Fetch SpaceX launch information.</p>
+      <button onclick="runSpaceXQuery()">Query: Get Launches</button>
+      <button onclick="runSpaceXMission()" class="secondary">Query: Get Mission Details</button>
+      <div id="spacex-result"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎲 Multiple Requests</h3>
+      <p>Send multiple GraphQL operations to test the timeline.</p>
+      <button onclick="runMultipleQueries()" class="mutation">Send 5 Rapid Queries</button>
+      <button onclick="runSlowQueries()" class="secondary">Send 3 Delayed Queries</button>
+      <div id="multiple-result"></div>
+    </div>
+
+    <div class="card">
+      <h3>⚠️ Error Testing</h3>
+      <p>Test how the extension handles errors.</p>
+      <button onclick="runInvalidQuery()" style="background: #f56565;">Send Invalid Query</button>
+      <button onclick="runMalformedRequest()" style="background: #f56565;">Send Malformed Request</button>
+      <div id="error-result"></div>
+    </div>
+  </div>
+
+  <script>
+    // Countries API
+    async function runCountriesQuery() {
+      const resultEl = document.getElementById('countries-result');
+      resultEl.innerHTML = '<div class="status loading">⏳ Loading...</div>';
+
+      try {
+        const response = await fetch('https://countries.trevorblades.com/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operationName: 'GetCountries',
+            query: `
+              query GetCountries {
+                countries {
+                  code
+                  name
+                  emoji
+                  capital
+                  currency
+                }
+              }
+            `
+          })
+        });
+
+        const data = await response.json();
+        resultEl.innerHTML =
+          '<div class="status success">✅ Success</div>' +
+          '<pre>' + JSON.stringify(data.data.countries.slice(0, 5), null, 2) + '\n... (and more)</pre>';
+      } catch (error) {
+        resultEl.innerHTML =
+          '<div class="status error">❌ Error</div>' +
+          '<pre>' + error.message + '</pre>';
+      }
+    }
+
+    async function runSingleCountryQuery() {
+      const resultEl = document.getElementById('countries-result');
+      resultEl.innerHTML = '<div class="status loading">⏳ Loading...</div>';
+
+      try {
+        const response = await fetch('https://countries.trevorblades.com/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operationName: 'GetCountry',
+            query: `
+              query GetCountry($code: ID!) {
+                country(code: $code) {
+                  name
+                  native
+                  capital
+                  emoji
+                  currency
+                  languages {
+                    code
+                    name
+                  }
+                }
+              }
+            `,
+            variables: {
+              code: 'US'
+            }
+          })
+        });
+
+        const data = await response.json();
+        resultEl.innerHTML =
+          '<div class="status success">✅ Success</div>' +
+          '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+      } catch (error) {
+        resultEl.innerHTML =
+          '<div class="status error">❌ Error</div>' +
+          '<pre>' + error.message + '</pre>';
+      }
+    }
+
+    // SpaceX API
+    async function runSpaceXQuery() {
+      const resultEl = document.getElementById('spacex-result');
+      resultEl.innerHTML = '<div class="status loading">⏳ Loading...</div>';
+
+      try {
+        const response = await fetch('https://spacex-production.up.railway.app/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operationName: 'GetLaunches',
+            query: `
+              query GetLaunches {
+                launches(limit: 5) {
+                  id
+                  mission_name
+                  launch_date_local
+                  launch_success
+                  rocket {
+                    rocket_name
+                  }
+                }
+              }
+            `
+          })
+        });
+
+        const data = await response.json();
+        resultEl.innerHTML =
+          '<div class="status success">✅ Success</div>' +
+          '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+      } catch (error) {
+        resultEl.innerHTML =
+          '<div class="status error">❌ Error</div>' +
+          '<pre>' + error.message + '</pre>';
+      }
+    }
+
+    async function runSpaceXMission() {
+      const resultEl = document.getElementById('spacex-result');
+      resultEl.innerHTML = '<div class="status loading">⏳ Loading...</div>';
+
+      try {
+        const response = await fetch('https://spacex-production.up.railway.app/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operationName: 'GetMission',
+            query: `
+              query GetMission($id: ID!) {
+                launch(id: $id) {
+                  mission_name
+                  launch_date_local
+                  launch_success
+                  details
+                  links {
+                    mission_patch
+                    video_link
+                  }
+                }
+              }
+            `,
+            variables: {
+              id: '1'
+            }
+          })
+        });
+
+        const data = await response.json();
+        resultEl.innerHTML =
+          '<div class="status success">✅ Success</div>' +
+          '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+      } catch (error) {
+        resultEl.innerHTML =
+          '<div class="status error">❌ Error</div>' +
+          '<pre>' + error.message + '</pre>';
+      }
+    }
+
+    // Multiple requests
+    async function runMultipleQueries() {
+      const resultEl = document.getElementById('multiple-result');
+      resultEl.innerHTML = '<div class="status loading">⏳ Sending 5 queries...</div>';
+
+      const queries = [
+        { code: 'US' },
+        { code: 'GB' },
+        { code: 'FR' },
+        { code: 'DE' },
+        { code: 'JP' }
+      ];
+
+      try {
+        const promises = queries.map(vars =>
+          fetch('https://countries.trevorblades.com/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              operationName: 'RapidQuery',
+              query: `
+                query RapidQuery($code: ID!) {
+                  country(code: $code) {
+                    code
+                    name
+                    emoji
+                  }
+                }
+              `,
+              variables: vars
+            })
+          })
+        );
+
+        await Promise.all(promises);
+        resultEl.innerHTML = '<div class="status success">✅ Sent 5 queries! Check DevTools.</div>';
+      } catch (error) {
+        resultEl.innerHTML =
+          '<div class="status error">❌ Error</div>' +
+          '<pre>' + error.message + '</pre>';
+      }
+    }
+
+    async function runSlowQueries() {
+      const resultEl = document.getElementById('multiple-result');
+      resultEl.innerHTML = '<div class="status loading">⏳ Sending delayed queries...</div>';
+
+      const codes = ['US', 'CA', 'MX'];
+
+      try {
+        for (let i = 0; i < codes.length; i++) {
+          await fetch('https://countries.trevorblades.com/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              operationName: `DelayedQuery${i + 1}`,
+              query: `
+                query DelayedQuery${i + 1}($code: ID!) {
+                  country(code: $code) {
+                    name
+                  }
+                }
+              `,
+              variables: { code: codes[i] }
+            })
+          });
+
+          resultEl.innerHTML = `<div class="status loading">⏳ Sent ${i + 1}/3 queries...</div>`;
+
+          if (i < codes.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+        }
+
+        resultEl.innerHTML = '<div class="status success">✅ Sent 3 delayed queries!</div>';
+      } catch (error) {
+        resultEl.innerHTML =
+          '<div class="status error">❌ Error</div>' +
+          '<pre>' + error.message + '</pre>';
+      }
+    }
+
+    // Error testing
+    async function runInvalidQuery() {
+      const resultEl = document.getElementById('error-result');
+      resultEl.innerHTML = '<div class="status loading">⏳ Sending invalid query...</div>';
+
+      try {
+        const response = await fetch('https://countries.trevorblades.com/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operationName: 'InvalidQuery',
+            query: `
+              query InvalidQuery {
+                nonExistentField {
+                  foo
+                  bar
+                }
+              }
+            `
+          })
+        });
+
+        const data = await response.json();
+        resultEl.innerHTML =
+          '<div class="status error">❌ GraphQL Error (Check DevTools)</div>' +
+          '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+      } catch (error) {
+        resultEl.innerHTML =
+          '<div class="status error">❌ Network Error</div>' +
+          '<pre>' + error.message + '</pre>';
+      }
+    }
+
+    async function runMalformedRequest() {
+      const resultEl = document.getElementById('error-result');
+      resultEl.innerHTML = '<div class="status loading">⏳ Sending malformed request...</div>';
+
+      try {
+        const response = await fetch('https://countries.trevorblades.com/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operationName: 'Malformed',
+            query: `
+              query Malformed {
+                country(code: "US"
+              ` // Intentionally malformed (missing closing braces)
+          })
+        });
+
+        const data = await response.json();
+        resultEl.innerHTML =
+          '<div class="status error">❌ Syntax Error (Check DevTools)</div>' +
+          '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+      } catch (error) {
+        resultEl.innerHTML =
+          '<div class="status error">❌ Error</div>' +
+          '<pre>' + error.message + '</pre>';
+      }
+    }
+
+    // Auto-run first query on page load
+    console.log('%c🔍 NetScope GQL Test Page Loaded', 'color: #667eea; font-size: 16px; font-weight: bold;');
+    console.log('%cOpen the "GQL Network" tab in DevTools to see intercepted operations!', 'color: #764ba2; font-size: 14px;');
+  </script>
+</body>
+</html>

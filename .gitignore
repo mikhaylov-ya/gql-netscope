@@ -1,0 +1,30 @@
+# Node
+node_modules/
+dist/
+*.log
+
+# Rust
+target/
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Extension builds
+extension/dist/
+extension/node_modules/
+extension/web-ext-artifacts/
+
+# Database
+*.db
+*.redb
+
+# Environment
+.env
+.env.local

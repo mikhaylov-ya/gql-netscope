@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Icon Generator</title>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script>
+    // Simple icon generator for NetScope GQL
+    function generateIcon(size) {
+      const canvas = document.getElementById('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#007acc';
+      ctx.fillRect(0, 0, size, size);
+
+      // GraphQL logo-inspired design (diamond with lines)
+      ctx.strokeStyle = '#ffffff';
+      ctx.fillStyle = '#ffffff';
+      ctx.lineWidth = size / 16;
+
+      // Center point
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 3;
+
+      // Draw hexagon
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i;
+        const x = cx + radius * Math.cos(angle);
+        const y = cy + radius * Math.sin(angle);
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      // Draw dots at vertices
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i;
+        const x = cx + radius * Math.cos(angle);
+        const y = cy + radius * Math.sin(angle);
+        ctx.beginPath();
+        ctx.arc(x, y, size / 20, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      return canvas.toDataURL('image/png');
+    }
+
+    // Generate icons
+    console.log('16px:', generateIcon(16));
+    console.log('48px:', generateIcon(48));
+    console.log('128px:', generateIcon(128));
+  </script>
+</body>
+</html>
